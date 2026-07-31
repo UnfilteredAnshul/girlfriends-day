@@ -43,6 +43,89 @@ body {
   width: 100%;
 }
 
+/* ---------- PASSWORD LOCK ---------- */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 15% 20%, #ffe9e3 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, #ffd9e0 0%, transparent 45%),
+    var(--cream);
+}
+
+.lock-card {
+  background: #fff;
+  border-radius: 22px;
+  padding: 40px 28px 34px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  width: min(360px, 90vw);
+  border: 1px solid #f3d9d3;
+  animation: fadeUp 0.6s ease both;
+}
+
+.lock-heart {
+  font-size: 42px;
+  color: var(--rose);
+  animation: beat 1.4s infinite;
+}
+
+.lock-title {
+  font-family: var(--font-script);
+  font-size: 30px;
+  color: var(--rose);
+  margin-top: 8px;
+}
+
+.lock-sub {
+  color: var(--ink-soft);
+  font-family: var(--font-hand);
+  font-size: 20px;
+  margin: 6px 0 22px;
+}
+
+.lock-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  border: 2px solid #f0c8c0;
+  border-radius: 12px;
+  outline: none;
+  background: #fffdfa;
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: 2px;
+  transition: border-color 0.2s ease;
+}
+.lock-input:focus { border-color: var(--rose); }
+
+.lock-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--rose);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.lock-btn:hover { transform: scale(1.02); background: var(--rose-dark); }
+
+.lock-error {
+  margin-top: 12px;
+  color: var(--rose-dark);
+  font-size: 14px;
+}
+
 /* ---------- floating heart canvas ---------- */
 .music-btn {
   position: fixed;
@@ -541,6 +624,13 @@ body {
   from { opacity: 0; transform: translateY(26px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+.lock-input.shake { animation: shake 0.4s ease; }
 
 @media (max-width: 480px) {
   .section { padding: 30px 16px; }

@@ -213,24 +213,38 @@
     });
   }
 
-  /* ---------------- password gate (optional) ---------------- */
-  let unlocked = true;
+  /* ---------------- password gate ---------------- */
+  const lockScreen = $("#lockScreen");
+  const lockInput = $("#lockInput");
+  const lockBtn = $("#lockBtn");
+  const lockError = $("#lockError");
 
-  async function gate() {
-    if (!CONFIG.password) return;
-    let tries = 0;
-    while (tries < 3) {
-      const guess = prompt("This page is private. Enter the password:");
-      if (guess === null) return; // they closed the prompt -> stay on envelope
-      if (guess === CONFIG.password) {
-        unlocked = true;
-        return;
-      }
-      tries++;
-      alert("Nope, not that one. Try again?");
+  let unlocked = false;
+
+  function tryUnlock() {
+    if (!CONFIG.password) {
+      unlocked = true;
+      lockScreen.classList.add("hidden");
+      return;
     }
-    location.reload();
+    if (lockInput.value === CONFIG.password) {
+      unlocked = true;
+      lockScreen.classList.add("hidden");
+      lockInput.value = "";
+    } else {
+      lockInput.value = "";
+      lockError.classList.remove("hidden");
+      lockInput.focus();
+      lockInput.classList.add("shake");
+      setTimeout(() => lockInput.classList.remove("shake"), 400);
+    }
   }
+
+  lockBtn.addEventListener("click", tryUnlock);
+  lockInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") tryUnlock();
+  });
+  lockInput.addEventListener("input", () => lockError.classList.add("hidden"));
 
   /* ---------------- envelope ---------------- */
   const envelope = $(".envelope");
@@ -238,10 +252,8 @@
   const mainScreen = $("#mainScreen");
 
   async function openEnvelope() {
-    if (envelope.classList.contains("flap-open")) return;
-
-    await gate();
     if (!unlocked) return;
+    if (envelope.classList.contains("flap-open")) return;
 
     envelope.classList.add("flap-open");
     await new Promise((r) => setTimeout(r, 750));
@@ -478,4 +490,9 @@
   buildLetter();
 
   if (CONFIG.song.enabled) musicBtn.classList.remove("hidden");
+
+  if (!CONFIG.password) {
+    unlocked = true;
+    lockScreen.classList.add("hidden");
+  }
 })();

@@ -16,6 +16,26 @@
   <body>
     <canvas id="hearts"></canvas>
 
+    <!-- ============ PASSWORD LOCK ============ -->
+    <div id="lockScreen" class="lock-screen">
+      <div class="lock-card">
+        <div class="lock-heart">&#10084;</div>
+        <h2 class="lock-title">This page is private</h2>
+        <p class="lock-sub">a little something is waiting for you behind this</p>
+        <input
+          type="password"
+          id="lockInput"
+          class="lock-input"
+          placeholder="Enter the password"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button id="lockBtn" class="lock-btn">Unlock</button>
+        <p class="lock-error hidden" id="lockError">Wrong password, try again.</p>
+      </div>
+    </div>
+
     <div id="musicBtn" class="music-btn hidden" title="Toggle music">
       &#9835;
     </div>
