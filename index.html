@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <canvas id="hearts"></canvas>
+
+  <div id="musicBtn" class="music-btn hidden" title="Toggle music">&#9835;</div>
+
+  <!-- ============ ENVELOPE ============ -->
+  <section id="envelopeScreen" class="screen">
+    <div class="envelope-wrap">
+      <div class="envelope">
+        <div class="envelope-flap"></div>
+        <div class="envelope-back"></div>
+        <div class="envelope-front"></div>
+        <div class="envelope-paper">
+          <span class="paper-heart">&#10084;</span>
+        </div>
+      </div>
+      <p class="envelope-hint">A letter for you...</p>
+    </div>
+  </section>
+
+  <!-- ============ MAIN PAGE ============ -->
+  <main id="mainScreen" class="screen hidden">
+
+    <header class="hero">
+      <h1 class="hero-title">Happy Girlfriend's Day,</h1>
+      <h2 class="hero-name" id="heroName">My Love</h2>
+      <p class="hero-sub" id="heroSub"></p>
+      <div class="scroll-cue">&#8964;</div>
+    </header>
+
+    <section class="section intro">
+      <p class="lead" id="leadMsg"></p>
+    </section>
+
+    <!-- messages / quotes -->
+    <section class="section quotes">
+      <div id="quoteList" class="quote-list"></div>
+    </section>
+
+    <!-- photo album -->
+    <section class="section album-section">
+      <h2 class="section-title">Our Little Gallery</h2>
+      <p class="section-sub">a few of my favourite frames</p>
+      <div id="album" class="album"></div>
+    </section>
+
+    <!-- letter -->
+    <section class="section letter-section">
+      <div class="letter-card">
+        <h2 class="section-title">A Letter, For Real</h2>
+        <div id="letterBody" class="letter-body"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Made with <span class="heart">&#10084;</span> by <span id="footerName">someone who loves you</span></p>
+      <p class="footer-date" id="footerDate"></p>
+    </footer>
+
+  </main>
+
+  <script src="config.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
