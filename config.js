@@ -2,7 +2,7 @@ const CONFIG = {
   herName: "Simran",
   yourName: "Anshul",
   occasionDate: "11 Sept 2023",
-  password: "",
+  password: "ILOVEYOUSIMRAN",
 
   song: {
     enabled: false,
