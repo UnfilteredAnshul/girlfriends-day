@@ -12,7 +12,6 @@
   const heroSub = $("#heroSub");
   const leadMsg = $("#leadMsg");
   const footerName = $("#footerName");
-  const footerDate = $("#footerDate");
 
   function applyConfig() {
     const her = CONFIG.herName || "My Love";
@@ -27,25 +26,158 @@
 
     footerName.textContent = your || "someone who loves you";
 
-    if (CONFIG.occasionDate) {
-      footerDate.textContent = `Made for ${her} \u2014 ${esc(CONFIG.occasionDate)}`;
-    }
-
     document.title = `For ${her}`;
   }
 
-  /* ---------------- quotes ---------------- */
-  function buildQuotes() {
-    const list = $("#quoteList");
+  /* ---------------- scratch cards ---------------- */
+  const scratchItems = [];
+
+  function drawFoil(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#f97b92");
+    g.addColorStop(0.4, "#e85674");
+    g.addColorStop(0.7, "#f97b92");
+    g.addColorStop(1, "#e85674");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 5;
+    for (let x = -h; x < w + h; x += 30) {
+      ctx.beginPath();
+      ctx.moveTo(x, h);
+      ctx.lineTo(x + h, 0);
+      ctx.stroke();
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    ctx.font = `700 ${Math.round(w * 0.07)}px Nunito, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SCRATCH \u2665", w / 2, h / 2 - h * 0.12);
+    ctx.font = `600 ${Math.round(w * 0.045)}px Nunito, sans-serif`;
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.fillText("drag to reveal", w / 2, h / 2 + h * 0.18);
+  }
+
+  function setupScratch(card, canvas) {
+    const w = card.clientWidth;
+    const h = card.clientHeight;
+    if (!w || !h) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawFoil(ctx, w, h);
+
+    let scratching = false;
+    let lastX = 0;
+    let lastY = 0;
+    let scrubbed = 0;
+
+    const pos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+
+    const reveal = () => {
+      if (!card.classList.contains("revealed")) {
+        card.classList.add("revealed");
+      }
+    };
+
+    const checkProgress = () => {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const total = data.length / 4;
+      let cleared = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] === 0) cleared++;
+      }
+      if (cleared / total >= 0.45) reveal();
+    };
+
+    const erase = (x, y) => {
+      if (card.classList.contains("revealed")) return;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(18, w / 6);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      lastX = x;
+      lastY = y;
+      if (++scrubbed % 4 === 0) checkProgress();
+    };
+
+    const startErase = (e) => {
+      scratching = true;
+      canvas.setPointerCapture(e.pointerId);
+      const { x, y } = pos(e);
+      lastX = x;
+      lastY = y;
+      erase(x, y);
+    };
+
+    const stopErase = () => {
+      if (scratching) {
+        scratching = false;
+        checkProgress();
+      }
+    };
+
+    canvas.addEventListener("pointerdown", startErase);
+    canvas.addEventListener("pointermove", (e) => {
+      if (scratching) {
+        const { x, y } = pos(e);
+        erase(x, y);
+      }
+    });
+    canvas.addEventListener("pointerup", stopErase);
+    canvas.addEventListener("pointercancel", stopErase);
+    canvas.addEventListener("pointerleave", stopErase);
+  }
+
+  function buildScratchCards() {
+    const list = $("#scratchList");
     list.innerHTML = "";
+    scratchItems.length = 0;
     CONFIG.messages.forEach((msg, i) => {
-      const div = document.createElement("div");
-      div.className = "quote-item";
-      div.style.animationDelay = `${i * 0.15}s`;
-      div.textContent = msg;
-      list.appendChild(div);
+      const card = document.createElement("div");
+      card.className = "scratch-card";
+      card.style.animationDelay = `${i * 0.12}s`;
+
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "scratch-message";
+      msgDiv.textContent = msg;
+
+      const canvas = document.createElement("canvas");
+
+      card.appendChild(msgDiv);
+      card.appendChild(canvas);
+      list.appendChild(card);
+
+      scratchItems.push({ card, canvas });
     });
   }
+
+  function initScratch() {
+    scratchItems.forEach(({ card, canvas }) => {
+      if (card.classList.contains("revealed")) return;
+      setupScratch(card, canvas);
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    requestAnimationFrame(initScratch);
+  });
 
   /* ---------------- album ---------------- */
   function buildAlbum() {
@@ -119,6 +251,7 @@
     envelopeScreen.classList.add("hidden");
     mainScreen.classList.remove("hidden");
 
+    requestAnimationFrame(initScratch);
     revealOnScroll();
     window.scrollTo({ top: 0 });
     if (CONFIG.song.enabled) startMusic();
@@ -141,30 +274,142 @@
     $$(".section").forEach((s) => io.observe(s));
   }
 
-  /* ---------------- music ---------------- */
-  const audio = new Audio();
-  audio.loop = true;
+  /* ---------------- music (YouTube) ---------------- */
   const musicBtn = $("#musicBtn");
+  const playBtn = $("#playBtn");
+  const disc = $("#disc");
+  const progress = $("#progress");
+  const progressFill = $("#progressFill");
+  const timeCur = $("#timeCur");
+  const timeDur = $("#timeDur");
+  const songTitle = $("#songTitle");
+  const songArtist = $("#songArtist");
+  const songNote = $("#songNote");
 
-  function startMusic() {
-    if (!CONFIG.song.src) return;
-    audio.src = CONFIG.song.src;
-    audio.play().catch(() => {});
-    musicBtn.classList.remove("hidden");
-    musicBtn.classList.add("playing");
+  let ytPlayer = null;
+  let ytReady = false;
+  let songStarted = false;
+  let ytProgTimer = null;
+
+  function fmtTime(sec) {
+    if (!isFinite(sec)) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
   }
 
-  musicBtn.addEventListener("click", () => {
-    if (audio.paused) {
-      audio.play().catch(() => {});
-      musicBtn.classList.add("playing");
-      musicBtn.title = "Pause";
-    } else {
-      audio.pause();
-      musicBtn.classList.remove("playing");
-      musicBtn.title = "Play";
+  function setPlaying(isPlaying) {
+    playBtn.innerHTML = isPlaying ? "&#10074;&#10074;" : "&#9658;";
+    playBtn.title = isPlaying ? "Pause" : "Play";
+    musicBtn.classList.toggle("playing", isPlaying);
+    musicBtn.innerHTML = isPlaying ? "&#10074;&#10074;" : "&#9835;";
+    disc.classList.toggle("spinning", isPlaying);
+  }
+
+  function startMusic() {
+    if (ytReady && ytPlayer) {
+      ytPlayer.playVideo();
     }
+  }
+
+  function toggleMusic() {
+    if (!ytReady || !ytPlayer) return;
+    const state = ytPlayer.getPlayerState();
+    if (state === 1) {
+      ytPlayer.pauseVideo();
+    } else {
+      ytPlayer.playVideo();
+    }
+  }
+
+  function updateYtProgress() {
+    if (!ytReady || !ytPlayer) return;
+    const cur = ytPlayer.getCurrentTime() || 0;
+    const dur = ytPlayer.getDuration() || 0;
+    timeCur.textContent = fmtTime(cur);
+    timeDur.textContent = fmtTime(dur);
+    if (dur) progressFill.style.width = `${(cur / dur) * 100}%`;
+  }
+
+  playBtn.addEventListener("click", toggleMusic);
+  musicBtn.addEventListener("click", toggleMusic);
+
+  progress.addEventListener("click", (e) => {
+    if (!ytReady || !ytPlayer) return;
+    const dur = ytPlayer.getDuration();
+    if (!dur) return;
+    const r = progress.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    ytPlayer.seekTo(ratio * dur, true);
+    progressFill.style.width = `${ratio * 100}%`;
   });
+
+  if (CONFIG.song.title) songTitle.textContent = CONFIG.song.title;
+  if (CONFIG.song.artist) songArtist.textContent = CONFIG.song.artist;
+  if (CONFIG.song.note) songNote.textContent = CONFIG.song.note;
+
+  if (CONFIG.song.enabled) musicBtn.classList.remove("hidden");
+
+  function initYtPlayer() {
+    if (typeof YT === "undefined" || !YT.Player || !CONFIG.song.youtubeId) return;
+    ytPlayer = new YT.Player("ytPlayer", {
+      width: "1",
+      height: "1",
+      videoId: CONFIG.song.youtubeId,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        rel: 0,
+        loop: 1,
+        playlist: CONFIG.song.youtubeId,
+        playsinline: 1,
+      },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          timeDur.textContent = fmtTime(ytPlayer.getDuration());
+        },
+        onStateChange: (e) => {
+          if (e.data === YT.PlayerState.PLAYING) {
+            setPlaying(true);
+            clearInterval(ytProgTimer);
+            ytProgTimer = setInterval(updateYtProgress, 300);
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            setPlaying(false);
+            clearInterval(ytProgTimer);
+          } else if (e.data === YT.PlayerState.ENDED) {
+            ytPlayer.seekTo(0, true);
+            ytPlayer.playVideo();
+            setPlaying(true);
+            clearInterval(ytProgTimer);
+            ytProgTimer = setInterval(updateYtProgress, 300);
+          }
+        },
+      },
+    });
+  }
+
+  const songSection = document.querySelector(".song-section");
+  if (songSection && CONFIG.song.youtubeId) {
+    const songIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting && !songStarted) {
+            songStarted = true;
+            songIO.disconnect();
+            setTimeout(startMusic, 150);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+    songIO.observe(songSection);
+  }
+
+  window.addEventListener("load", initYtPlayer);
+  if (document.readyState === "complete") initYtPlayer();
 
   /* ---------------- floating hearts ---------------- */
   const canvas = $("#hearts");
@@ -228,7 +473,7 @@
   tick();
 
   applyConfig();
-  buildQuotes();
+  buildScratchCards();
   buildAlbum();
   buildLetter();
 
