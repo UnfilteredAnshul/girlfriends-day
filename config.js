@@ -13,9 +13,9 @@ const CONFIG = {
   },
 
   messages: [
-    "Every moment with you feels like my favourite scene on repeat.",
-    "You turn ordinary days into little celebrations just by being in them.",
-    "No matter where life takes us, my favourite place will always be next to you.",
+    "You make me a better man, and I will forever be grateful",
+    "Your presence matters you complete me",
+    "No matter where life takes us, my favourite place will always be in your arms.",
     "I don't need a special day to be grateful for you, but I'm glad this one exists.",
   ],
 
@@ -25,7 +25,9 @@ const CONFIG = {
     { src: "assets/photos/3.jpg", caption: "That one day, remember?" },
     { src: "assets/photos/4.jpg", caption: "You + me = always." },
     { src: "assets/photos/5.jpg", caption: "Golden hour, golden you." },
-    { src: "assets/photos/6.jpg", caption: "Looking at the future." },
+    { src: "assets/photos/6.jpg", caption: "Our best memory?." },
+    { src: "assets/photos/7.jpg", caption: "The day I fell a little harder." },
+    { src: "assets/photos/8.jpg", caption: "My favourite view in the world." },
   ],
 
   letter: [
